@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Find Doctors — MediCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <style>
+    .page-hero {
+      background: var(--navy);
+      padding: 3.5rem 0 3rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .page-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(13,148,136,.2) 0%, transparent 70%);
+    }
+    .page-hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem,4vw,3rem);
+      color: var(--white);
+      position: relative;
+      z-index: 1;
+    }
+    .page-hero p {
+      color: rgba(255,255,255,.65);
+      position: relative;
+      z-index: 1;
+      margin-top: .5rem;
+    }
+
+    .search-bar {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      box-shadow: var(--shadow-md);
+      flex-wrap: wrap;
+    }
+    .search-bar .form-control { margin: 0; flex: 1; min-width: 180px; }
+    .search-bar-wrapper {
+      max-width: 900px;
+      margin: -2rem auto 2.5rem;
+      padding: 0 1.5rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: .5rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+    .filter-tab {
+      padding: .4rem 1rem;
+      border-radius: 100px;
+      border: 1.5px solid var(--gray-200);
+      background: var(--white);
+      font-size: .83rem;
+      font-weight: 600;
+      color: var(--gray-600);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .filter-tab:hover,
+    .filter-tab.active {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+
+    .doctor-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+    .doctor-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .doctor-top {
+      background: linear-gradient(135deg, var(--navy) 0%, #1a3a6b 100%);
+      padding: 1.5rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+    .doctor-av {
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      background: var(--teal);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      color: var(--white);
+      flex-shrink: 0;
+      border: 2px solid rgba(255,255,255,.2);
+    }
+    .doctor-top-info { flex: 1; }
+    .doctor-nm { font-family: var(--font-display); color: var(--white); font-size: 1.05rem; }
+    .doctor-sp { color: var(--teal-light); font-size: .8rem; font-weight: 600; margin: .15rem 0; }
+    .doctor-hosp { color: rgba(255,255,255,.55); font-size: .78rem; }
+    .doc-avail-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+      margin-right: .3rem;
+    }
+    .doctor-bottom { padding: 1.25rem; flex: 1; display: flex; flex-direction: column; }
+    .doc-stats {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: .75rem;
+      margin-bottom: 1rem;
+    }
+    .doc-stat { text-align: center; }
+    .doc-stat .val {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      color: var(--navy);
+      display: block;
+    }
+    .doc-stat .lbl { font-size: .7rem; color: var(--gray-400); text-transform: uppercase; letter-spacing: .05em; }
+    .doc-bio {
+      font-size: .82rem;
+      color: var(--gray-600);
+      line-height: 1.65;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+      margin-bottom: 1rem;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--gray-400);
+    }
+    .no-results .icon { font-size: 3rem; margin-bottom: 1rem; }
+
+    .results-meta { color: var(--gray-600); font-size: .88rem; margin-bottom: 1.5rem; }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+
+  <div class="page-hero">
+    <div class="container" style="position:relative;z-index:1">
+      <div class="section-label" style="color:var(--teal-light)">Our Specialists</div>
+      <h1>Find Your Doctor</h1>
+      <p>Browse verified specialists and book instantly</p>
+    </div>
+  </div>
+
+  <div class="search-bar-wrapper">
+    <div class="search-bar">
+      <input type="text" class="form-control" id="searchInput"
+             placeholder="🔍 Search by name, specialization, hospital…"/>
+      <select class="form-control" id="specFilter" style="max-width:220px">
+        <option value="">All Specializations</option>
+      </select>
+      <button class="btn btn-primary" onclick="applySearch()">Search</button>
+    </div>
+  </div>
+
+  <div class="container section-sm" style="padding-top:0">
+    <div class="filter-tabs" id="specTabs">
+      <button class="filter-tab active" data-spec="">All</button>
+    </div>
+
+    <div class="results-meta" id="resultsMeta">Loading doctors…</div>
+
+    <div class="grid-3" id="doctorGrid">
+      <div style="color:var(--gray-400);text-align:center;grid-column:1/-1;padding:3rem">
+        <div class="spinner" style="border-color:rgba(13,148,136,.3);border-top-color:var(--teal);width:36px;height:36px;margin:0 auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer" id="footer"></footer>
+
+  <script src="../js/app.js"></script>
+  <script>
+    buildNavbar('doctors');
+    buildFooter();
+
+    let allDoctors = [];
+
+    async function loadSpecializations() {
+      try {
+        const res = await api.get('/doctors/specializations');
+        const tabs = document.getElementById('specTabs');
+        const sel  = document.getElementById('specFilter');
+        (res.data || []).forEach(s => {
+          const btn = document.createElement('button');
+          btn.className = 'filter-tab';
+          btn.dataset.spec = s;
+          btn.textContent = s;
+          btn.onclick = () => filterBySpec(s, btn);
+          tabs.appendChild(btn);
+
+          const opt = document.createElement('option');
+          opt.value = s; opt.textContent = s;
+          sel.appendChild(opt);
+        });
+
+        // Pre-select from URL params
+        const params = new URLSearchParams(location.search);
+        if (params.get('spec')) {
+          document.getElementById('specFilter').value = params.get('spec');
+          filterBySpec(params.get('spec'));
+        }
+      } catch(e) {}
+    }
+
+    async function loadDoctors() {
+      try {
+        const res = await api.get('/doctors');
+        allDoctors = res.data || [];
+        renderDoctors(allDoctors);
+      } catch(e) {
+        document.getElementById('doctorGrid').innerHTML =
+          `<div style="color:var(--red);text-align:center;grid-column:1/-1;padding:3rem">
+             ⚠ Could not load doctors. Make sure the backend server is running on port 8080.
+           </div>`;
+        document.getElementById('resultsMeta').textContent = '';
+      }
+    }
+
+    function renderDoctors(docs) {
+      const grid = document.getElementById('doctorGrid');
+      document.getElementById('resultsMeta').textContent =
+        `Showing ${docs.length} doctor${docs.length !== 1 ? 's' : ''}`;
+
+      if (!docs.length) {
+        grid.innerHTML = `<div class="no-results" style="grid-column:1/-1">
+          <div class="icon">🔍</div>
+          <h3 style="color:var(--gray-600);margin-bottom:.5rem">No doctors found</h3>
+          <p>Try adjusting your search or filter.</p>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = docs.map(d => `
+        <div class="doctor-card">
+          <div class="doctor-top">
+            <div class="doctor-av">${d.firstName[0]}${d.lastName[0]}</div>
+            <div class="doctor-top-info">
+              <div class="doctor-nm">Dr. ${d.firstName} ${d.lastName}</div>
+              <div class="doctor-sp">${d.specialization}</div>
+              <div class="doctor-hosp">🏥 ${d.hospitalAffiliation || 'Independent Practice'}</div>
+              <div style="margin-top:.4rem">
+                <span class="doc-avail-dot"></span>
+                <span style="color:var(--green);font-size:.75rem;font-weight:600">Available</span>
+              </div>
+            </div>
+          </div>
+          <div class="doctor-bottom">
+            <div class="doc-stats">
+              <div class="doc-stat">
+                <span class="val">${d.experienceYears || 0}y</span>
+                <span class="lbl">Exp.</span>
+              </div>
+              <div class="doc-stat">
+                <span class="val">₹${d.consultationFee || 0}</span>
+                <span class="lbl">Fee</span>
+              </div>
+              <div class="doc-stat">
+                <span class="val">⭐4.8</span>
+                <span class="lbl">Rating</span>
+              </div>
+            </div>
+            ${d.bio ? `<p class="doc-bio">${d.bio}</p>` : ''}
+            <div style="display:flex;gap:.6rem;margin-top:auto">
+              <a href="./book-appointment.html?doctorId=${d.id}"
+                 class="btn btn-primary btn-sm" style="flex:1">Book Now</a>
+              <button class="btn btn-outline btn-sm"
+                      onclick="viewSlots(${d.id})"
+                      style="flex:1">Availability</button>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    function filterBySpec(spec, clickedBtn) {
+      document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+      if (clickedBtn) clickedBtn.classList.add('active');
+      else {
+        const match = document.querySelector(`.filter-tab[data-spec="${spec}"]`);
+        if (match) match.classList.add('active');
+      }
+      document.getElementById('specFilter').value = spec;
+      const filtered = spec ? allDoctors.filter(d =>
+        d.specialization.toLowerCase() === spec.toLowerCase()) : allDoctors;
+      renderDoctors(filtered);
+    }
+
+    function applySearch() {
+      const q    = document.getElementById('searchInput').value.trim().toLowerCase();
+      const spec = document.getElementById('specFilter').value;
+      let docs = allDoctors;
+      if (spec) docs = docs.filter(d => d.specialization.toLowerCase() === spec.toLowerCase());
+      if (q)    docs = docs.filter(d =>
+        d.firstName.toLowerCase().includes(q) ||
+        d.lastName.toLowerCase().includes(q)  ||
+        d.specialization.toLowerCase().includes(q) ||
+        (d.hospitalAffiliation || '').toLowerCase().includes(q));
+      renderDoctors(docs);
+    }
+
+    document.getElementById('searchInput').addEventListener('keyup', e => {
+      if (e.key === 'Enter') applySearch();
+    });
+
+    async function viewSlots(doctorId) {
+      const date = new Date().toISOString().split('T')[0];
+      try {
+        const res = await api.get(`/doctors/${doctorId}/slots?date=${date}`);
+        const slots = res.data || [];
+        showToast(slots.length
+          ? `${slots.length} slots available today`
+          : 'No slots today — book another date', slots.length ? 'success' : 'info');
+      } catch(e) {
+        showToast('Could not fetch availability', 'error');
+      }
+    }
+
+    loadSpecializations();
+    loadDoctors();
+  </script>
+</body>
+</html>

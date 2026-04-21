@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register — MediCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <style>
+    .auth-page {
+      min-height: calc(100vh - 68px);
+      display: grid;
+      grid-template-columns: 1fr 520px;
+    }
+    .auth-panel {
+      background: var(--navy);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4rem 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 80% at 30% 50%, rgba(13,148,136,.3) 0%, transparent 70%);
+    }
+    .auth-panel-content { position: relative; z-index: 1; }
+    .auth-panel h2 {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      color: var(--white);
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+    .auth-panel h2 em { color: var(--teal-light); font-style: italic; }
+    .auth-panel p { color: rgba(255,255,255,.65); font-size: .95rem; line-height: 1.75; }
+    .auth-benefits { list-style: none; margin-top: 2rem; display: flex; flex-direction: column; gap: .85rem; }
+    .auth-benefits li {
+      color: rgba(255,255,255,.8);
+      font-size: .9rem;
+      display: flex;
+      gap: .75rem;
+      align-items: flex-start;
+    }
+    .auth-benefits li::before { content: '✓'; color: var(--teal-light); font-weight: 700; flex-shrink: 0; }
+    .auth-form-side {
+      background: var(--off-white);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 3rem 2.5rem;
+      overflow-y: auto;
+    }
+    .auth-form-side h3 {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      color: var(--navy);
+      margin-bottom: .25rem;
+    }
+    .auth-form-side p { color: var(--gray-600); font-size: .88rem; margin-bottom: 1.75rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 900px) {
+      .auth-page { grid-template-columns: 1fr; }
+      .auth-panel { display: none; }
+      .auth-form-side { padding: 2rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+
+  <main class="auth-page">
+    <!-- Left panel -->
+    <div class="auth-panel">
+      <div class="auth-panel-content">
+        <h2>Your Health<br>Journey Starts<br><em>Here</em></h2>
+        <p>Join thousands of patients who trust MediCare for seamless, reliable healthcare booking.</p>
+        <ul class="auth-benefits">
+          <li>Book appointments with top specialists 24/7</li>
+          <li>View real-time doctor availability</li>
+          <li>Track your appointment history</li>
+          <li>Secure, HIPAA-compliant platform</li>
+          <li>Free forever for patients</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Right: form -->
+    <div class="auth-form-side">
+      <h3>Create Account</h3>
+      <p>Already have an account? <a href="./login.html" class="text-teal fw-600">Sign in</a></p>
+
+      <div id="alertBox"></div>
+
+      <form id="registerForm" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name *</label>
+            <input type="text" class="form-control" name="firstName" placeholder="Rahul" required/>
+            <div class="form-error" id="err-firstName"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name *</label>
+            <input type="text" class="form-control" name="lastName" placeholder="Sharma" required/>
+            <div class="form-error" id="err-lastName"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email Address *</label>
+          <input type="email" class="form-control" name="email" placeholder="rahul@example.com" required/>
+          <div class="form-error" id="err-email"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password *</label>
+          <input type="password" class="form-control" name="password" placeholder="Min. 6 characters" required/>
+          <div class="form-error" id="err-password"></div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input type="tel" class="form-control" name="phone" placeholder="+91 9876543210"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date of Birth</label>
+            <input type="date" class="form-control" name="dateOfBirth"/>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Gender</label>
+            <select class="form-control" name="gender">
+              <option value="">Select</option>
+              <option value="MALE">Male</option>
+              <option value="FEMALE">Female</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Blood Group</label>
+            <select class="form-control" name="bloodGroup">
+              <option value="">Unknown</option>
+              <option>A+</option><option>A-</option>
+              <option>B+</option><option>B-</option>
+              <option>AB+</option><option>AB-</option>
+              <option>O+</option><option>O-</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block mt-2" id="submitBtn">
+          Create My Account
+        </button>
+      </form>
+
+      <p class="text-center mt-3" style="font-size:.8rem;color:var(--gray-400)">
+        By registering, you agree to our Terms of Service and Privacy Policy.
+      </p>
+    </div>
+  </main>
+
+  <script src="../js/app.js"></script>
+  <script>
+    buildNavbar('register');
+    if (Auth.isLoggedIn()) window.location.href = './appointment-history.html';
+
+    const form = document.getElementById('registerForm');
+    const btn  = document.getElementById('submitBtn');
+    const alert = document.getElementById('alertBox');
+
+    function showAlert(msg, type) {
+      alert.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+    }
+
+    function clearErrors() {
+      document.querySelectorAll('.form-error').forEach(e => e.textContent = '');
+      document.querySelectorAll('.form-control').forEach(e => e.classList.remove('error'));
+    }
+
+    function validate(data) {
+      let valid = true;
+      const setErr = (field, msg) => {
+        document.getElementById(`err-${field}`).textContent = msg;
+        form.querySelector(`[name=${field}]`).classList.add('error');
+        valid = false;
+      };
+      if (!data.firstName.trim())         setErr('firstName', 'First name is required');
+      if (!data.lastName.trim())          setErr('lastName',  'Last name is required');
+      if (!data.email.trim() || !data.email.includes('@')) setErr('email', 'Valid email is required');
+      if (!data.password || data.password.length < 6)      setErr('password', 'Password must be at least 6 characters');
+      return valid;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearErrors();
+      alert.innerHTML = '';
+
+      const fd = new FormData(form);
+      const data = Object.fromEntries(fd.entries());
+
+      if (!validate(data)) return;
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Creating account…';
+
+      try {
+        const res = await api.post('/auth/register', {
+          firstName:   data.firstName,
+          lastName:    data.lastName,
+          email:       data.email,
+          password:    data.password,
+          phone:       data.phone || null,
+          dateOfBirth: data.dateOfBirth || null,
+          gender:      data.gender || null,
+          bloodGroup:  data.bloodGroup || null,
+        });
+
+        Auth.save(res.data);
+        showToast('Account created successfully! Welcome to MediCare.', 'success');
+        setTimeout(() => window.location.href = './doctors.html', 1200);
+      } catch (err) {
+        showAlert(err.message || 'Registration failed. Please try again.', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Create My Account';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Appointments — MediCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <style>
+    .page-hero {
+      background: var(--navy);
+      padding: 3rem 0 2.5rem;
+    }
+    .page-hero h1 { font-family: var(--font-display); font-size: clamp(1.8rem,3.5vw,2.6rem); color: var(--white); }
+    .page-hero p  { color: rgba(255,255,255,.6); margin-top: .4rem; }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin: 2.5rem 0;
+    }
+    .stat-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .stat-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .stat-num { font-family: var(--font-display); font-size: 1.8rem; color: var(--navy); line-height: 1; }
+    .stat-lbl { font-size: .75rem; color: var(--gray-600); text-transform: uppercase; letter-spacing: .04em; margin-top: .15rem; }
+
+    .filter-bar {
+      display: flex;
+      gap: .75rem;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      padding: .35rem .9rem;
+      border-radius: 100px;
+      border: 1.5px solid var(--gray-200);
+      background: var(--white);
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--gray-600);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .filter-pill:hover,
+    .filter-pill.active {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+
+    .appt-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1rem;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 1.5rem;
+      align-items: start;
+      transition: var(--transition);
+      border-left: 4px solid transparent;
+    }
+    .appt-card:hover { box-shadow: var(--shadow-md); }
+    .appt-card.PENDING   { border-left-color: #F59E0B; }
+    .appt-card.CONFIRMED { border-left-color: #10B981; }
+    .appt-card.CANCELLED { border-left-color: #EF4444; }
+    .appt-card.COMPLETED { border-left-color: #3B82F6; }
+    .appt-card.NO_SHOW   { border-left-color: #9CA3AF; }
+
+    .appt-date-block {
+      text-align: center;
+      background: var(--off-white);
+      border-radius: 10px;
+      padding: .75rem 1rem;
+      min-width: 72px;
+    }
+    .appt-date-block .day {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      color: var(--navy);
+      line-height: 1;
+    }
+    .appt-date-block .month {
+      font-size: .72rem;
+      color: var(--gray-600);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: .06em;
+    }
+    .appt-date-block .year {
+      font-size: .72rem;
+      color: var(--gray-400);
+    }
+
+    .appt-info h4 { font-family: var(--font-display); color: var(--navy); font-size: 1.05rem; margin-bottom: .25rem; }
+    .appt-meta { font-size: .82rem; color: var(--gray-600); display: flex; gap: 1.25rem; flex-wrap: wrap; margin-top: .35rem; }
+    .appt-meta span { display: flex; align-items: center; gap: .3rem; }
+    .appt-reason { font-size: .82rem; color: var(--gray-600); margin-top: .5rem; background: var(--off-white); border-radius: 6px; padding: .4rem .7rem; display: inline-block; }
+
+    .appt-actions { display: flex; flex-direction: column; gap: .5rem; align-items: flex-end; }
+
+    .empty-state {
+      text-align: center;
+      padding: 5rem 2rem;
+      color: var(--gray-400);
+    }
+    .empty-state .icon { font-size: 4rem; margin-bottom: 1rem; }
+    .empty-state h3 { color: var(--gray-600); margin-bottom: .5rem; }
+
+    /* Cancel Modal */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.5);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999;
+    }
+    .modal {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 2rem;
+      max-width: 420px;
+      width: 90%;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal h3 { font-family: var(--font-display); color: var(--navy); margin-bottom: 1rem; }
+
+    @media (max-width: 640px) {
+      .stats-strip { grid-template-columns: repeat(2,1fr); }
+      .appt-card   { grid-template-columns: 1fr; }
+      .appt-date-block { display: none; }
+      .appt-actions { flex-direction: row; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+
+  <div class="page-hero">
+    <div class="container">
+      <div class="section-label" style="color:var(--teal-light)" id="userGreeting">My Appointments</div>
+      <h1>Appointment History</h1>
+      <p>Track and manage all your healthcare appointments</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Stats -->
+    <div class="stats-strip" id="statsStrip">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#EFF6FF">📅</div>
+        <div><div class="stat-num" id="statTotal">—</div><div class="stat-lbl">Total</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#D1FAE5">✓</div>
+        <div><div class="stat-num" id="statConfirmed">—</div><div class="stat-lbl">Confirmed</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#FEF3C7">⏳</div>
+        <div><div class="stat-num" id="statPending">—</div><div class="stat-lbl">Pending</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#DBEAFE">🏁</div>
+        <div><div class="stat-num" id="statCompleted">—</div><div class="stat-lbl">Completed</div></div>
+      </div>
+    </div>
+
+    <!-- Filter + action bar -->
+    <div class="filter-bar">
+      <span style="font-weight:600;color:var(--gray-600);font-size:.88rem">Filter:</span>
+      <button class="filter-pill active" data-status="">All</button>
+      <button class="filter-pill" data-status="PENDING">Pending</button>
+      <button class="filter-pill" data-status="CONFIRMED">Confirmed</button>
+      <button class="filter-pill" data-status="COMPLETED">Completed</button>
+      <button class="filter-pill" data-status="CANCELLED">Cancelled</button>
+      <div style="margin-left:auto">
+        <a href="./book-appointment.html" class="btn btn-primary btn-sm">+ New Appointment</a>
+      </div>
+    </div>
+
+    <div id="apptList">
+      <div style="text-align:center;padding:3rem;color:var(--gray-400)">
+        <div class="spinner" style="border-color:rgba(13,148,136,.3);border-top-color:var(--teal);width:36px;height:36px;margin:0 auto 1rem"></div>
+        Loading appointments…
+      </div>
+    </div>
+  </div>
+
+  <!-- Cancel modal -->
+  <div class="modal-overlay hidden" id="cancelModal">
+    <div class="modal">
+      <h3>Cancel Appointment</h3>
+      <p style="color:var(--gray-600);font-size:.88rem;margin-bottom:1.25rem">
+        Please provide a reason for cancellation (optional).
+      </p>
+      <div class="form-group">
+        <textarea class="form-control" id="cancelReason" rows="3"
+                  placeholder="Reason for cancellation…"></textarea>
+      </div>
+      <div style="display:flex;gap:.75rem;justify-content:flex-end">
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">Keep Appointment</button>
+        <button class="btn btn-danger btn-sm" onclick="submitCancel()">Yes, Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer" id="footer"></footer>
+
+  <script src="../js/app.js"></script>
+  <script>
+    buildNavbar('history');
+    buildFooter();
+
+    if (!Auth.requireAuth()) throw new Error('Not authenticated');
+
+    const user = Auth.getUser();
+    document.getElementById('userGreeting').textContent =
+      `Welcome, ${user.firstName} ${user.lastName}`;
+
+    let allAppointments = [];
+    let cancelTarget    = null;
+    const isDoctor      = user.role === 'DOCTOR';
+
+    async function loadAppointments() {
+      try {
+        const res = await api.get('/appointments/my');
+        allAppointments = res.data || [];
+        updateStats();
+        renderAppointments(allAppointments);
+      } catch(e) {
+        document.getElementById('apptList').innerHTML =
+          `<div class="empty-state"><div class="icon">⚠️</div>
+           <h3>Could not load appointments</h3><p>${e.message}</p></div>`;
+      }
+    }
+
+    function updateStats() {
+      const count = s => allAppointments.filter(a => a.status === s).length;
+      document.getElementById('statTotal').textContent     = allAppointments.length;
+      document.getElementById('statConfirmed').textContent = count('CONFIRMED');
+      document.getElementById('statPending').textContent   = count('PENDING');
+      document.getElementById('statCompleted').textContent = count('COMPLETED');
+    }
+
+    function renderAppointments(appts) {
+      const list = document.getElementById('apptList');
+      if (!appts.length) {
+        list.innerHTML = `<div class="empty-state">
+          <div class="icon">📋</div>
+          <h3>No appointments found</h3>
+          <p>You don't have any appointments matching this filter.</p>
+          <a href="./book-appointment.html" class="btn btn-primary mt-3">Book Your First Appointment</a>
+        </div>`;
+        return;
+      }
+
+      list.innerHTML = appts.map(a => {
+        const d   = new Date(a.appointmentDate);
+        const day = d.getDate();
+        const mon = d.toLocaleString('en-IN', { month: 'short' });
+        const yr  = d.getFullYear();
+
+        const canCancel   = ['PENDING','CONFIRMED'].includes(a.status);
+        const canComplete = isDoctor && a.status === 'CONFIRMED';
+        const canConfirm  = isDoctor && a.status === 'PENDING';
+
+        return `<div class="appt-card ${a.status}">
+          <div class="appt-date-block">
+            <div class="day">${day}</div>
+            <div class="month">${mon}</div>
+            <div class="year">${yr}</div>
+          </div>
+          <div class="appt-info">
+            <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">
+              <h4>${isDoctor ? a.patientName : a.doctorName}</h4>
+              ${statusBadge(a.status)}
+            </div>
+            <div class="appt-meta">
+              <span>🕐 ${formatTime(a.appointmentTime)} – ${formatTime(a.endTime)}</span>
+              <span>📋 ${a.appointmentType?.replace('_',' ') || 'In Person'}</span>
+              ${!isDoctor ? `<span>🏥 ${a.doctorSpecialization}</span>` : ''}
+            </div>
+            ${a.reason ? `<div class="appt-reason">💬 ${a.reason}</div>` : ''}
+            ${a.notes  ? `<div class="appt-reason" style="background:#DBEAFE">📝 ${a.notes}</div>` : ''}
+            ${a.cancellationReason ? `<div class="appt-reason" style="background:#FEE2E2">❌ ${a.cancellationReason}</div>` : ''}
+          </div>
+          <div class="appt-actions">
+            ${canConfirm  ? `<button class="btn btn-success btn-sm" onclick="confirmAppt(${a.id})">Confirm</button>` : ''}
+            ${canComplete ? `<button class="btn btn-primary btn-sm" onclick="completeAppt(${a.id})">Mark Done</button>` : ''}
+            ${canCancel   ? `<button class="btn btn-danger btn-sm" onclick="openCancel(${a.id})">Cancel</button>` : ''}
+            <span style="font-size:.75rem;color:var(--gray-400)">Booked ${formatDate(a.createdAt)}</span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // Filter pills
+    document.querySelectorAll('.filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const status = btn.dataset.status;
+        renderAppointments(status ? allAppointments.filter(a => a.status === status) : allAppointments);
+      });
+    });
+
+    // Actions
+    async function confirmAppt(id) {
+      try {
+        await api.patch(`/appointments/${id}/confirm`);
+        showToast('Appointment confirmed!', 'success');
+        loadAppointments();
+      } catch(e) { showToast(e.message, 'error'); }
+    }
+
+    async function completeAppt(id) {
+      try {
+        await api.patch(`/appointments/${id}/complete`, { notes: 'Consultation completed.' });
+        showToast('Marked as completed!', 'success');
+        loadAppointments();
+      } catch(e) { showToast(e.message, 'error'); }
+    }
+
+    function openCancel(id) {
+      cancelTarget = id;
+      document.getElementById('cancelModal').classList.remove('hidden');
+    }
+    function closeModal() {
+      cancelTarget = null;
+      document.getElementById('cancelModal').classList.add('hidden');
+      document.getElementById('cancelReason').value = '';
+    }
+    async function submitCancel() {
+      const reason = document.getElementById('cancelReason').value;
+      try {
+        await api.patch(`/appointments/${cancelTarget}/cancel`, { reason });
+        showToast('Appointment cancelled.', 'info');
+        closeModal();
+        loadAppointments();
+      } catch(e) { showToast(e.message, 'error'); }
+    }
+
+    loadAppointments();
+  </script>
+</body>
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MediCare — Healthcare Appointment System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="stylesheet" href="./frontend/css/style.css"/>
+  <style>
+    /* ── Hero ─────────────────────────────────────────────── */
+    .hero {
+      background: var(--navy);
+      padding: 6rem 0 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 80% at 70% 50%, rgba(13,148,136,.25) 0%, transparent 70%);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      align-items: center;
+      gap: 3rem;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-label {
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--teal-light);
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      margin-bottom: .75rem;
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      color: var(--white);
+      line-height: 1.1;
+      margin-bottom: 1.25rem;
+    }
+    .hero-title em { color: var(--teal-light); font-style: italic; }
+    .hero-sub {
+      color: rgba(255,255,255,.7);
+      font-size: 1.05rem;
+      max-width: 480px;
+      margin-bottom: 2rem;
+    }
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .hero-stats {
+      display: flex; gap: 2.5rem; margin-top: 2.5rem;
+    }
+    .hero-stat span { display: block; }
+    .hero-stat .num {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      color: var(--white);
+      line-height: 1;
+    }
+    .hero-stat .lbl {
+      font-size: .78rem;
+      color: rgba(255,255,255,.5);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .hero-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    }
+    .hero-card h3 {
+      font-family: var(--font-display);
+      color: var(--navy);
+      font-size: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* ── How it works ─────────────────────────────────────── */
+    .step-card {
+      text-align: center;
+      padding: 2rem 1.5rem;
+    }
+    .step-num {
+      width: 52px; height: 52px;
+      background: var(--teal-pale);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      color: var(--teal);
+      margin: 0 auto 1.25rem;
+    }
+
+    /* ── Feature strip ────────────────────────────────────── */
+    .feature-strip {
+      background: var(--teal);
+      padding: 3rem 0;
+      color: var(--white);
+    }
+    .feature-strip-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      text-align: center;
+    }
+    .feat-icon { font-size: 2rem; margin-bottom: .5rem; }
+    .feat-label { font-weight: 600; font-size: .95rem; }
+
+    /* ── Doctor preview ───────────────────────────────────── */
+    .doctor-card {
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--white);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+    .doctor-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .doctor-header {
+      background: linear-gradient(135deg, var(--navy), #1a3a6b);
+      padding: 1.75rem;
+      text-align: center;
+    }
+    .doctor-avatar {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: var(--teal);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      color: var(--white);
+      margin: 0 auto 1rem;
+      border: 3px solid rgba(255,255,255,.2);
+    }
+    .doctor-name { font-family: var(--font-display); color: var(--white); font-size: 1.1rem; }
+    .doctor-spec { color: var(--teal-light); font-size: .82rem; font-weight: 600; margin-top: .2rem; }
+    .doctor-body { padding: 1.25rem; }
+    .doctor-meta { font-size: .83rem; color: var(--gray-600); display: flex; gap: .4rem; align-items: center; }
+
+    /* ── Testimonials ─────────────────────────────────────── */
+    .testimonial {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-sm);
+      border-left: 4px solid var(--teal);
+    }
+    .testimonial-quote { font-size: .95rem; color: var(--gray-600); line-height: 1.75; margin-bottom: 1rem; }
+    .testimonial-author { font-weight: 700; color: var(--navy); font-size: .88rem; }
+    .stars { color: var(--gold); font-size: .9rem; margin-bottom: .75rem; }
+
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-card { display: none; }
+      .feature-strip-grid { grid-template-columns: repeat(2,1fr); }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-label">⚕ Your Health, Our Priority</div>
+          <h1 class="hero-title">Book Doctor<br>Appointments<br><em>Effortlessly</em></h1>
+          <p class="hero-sub">
+            Connect with top specialists across Pune in seconds.
+            No waiting rooms, no phone tags — just seamless, secure healthcare booking.
+          </p>
+          <div class="hero-actions">
+            <a href="./frontend/pages/book-appointment.html" class="btn btn-primary btn-lg">Book Appointment</a>
+            <a href="./frontend/pages/doctors.html" class="btn btn-outline btn-lg" style="border-color:rgba(255,255,255,.4);color:#fff">Browse Doctors</a>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat"><span class="num">50+</span><span class="lbl">Specialists</span></div>
+            <div class="hero-stat"><span class="num">10k+</span><span class="lbl">Patients</span></div>
+            <div class="hero-stat"><span class="num">99%</span><span class="lbl">Satisfaction</span></div>
+          </div>
+        </div>
+        <div class="hero-card">
+          <h3>Quick Appointment</h3>
+          <div class="form-group">
+            <label class="form-label">Specialization</label>
+            <select class="form-control" id="quickSpec">
+              <option value="">All Specializations</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Preferred Date</label>
+            <input type="date" class="form-control" id="quickDate"/>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="quickSearch()">Find Available Doctors</button>
+          <div class="divider">or</div>
+          <a href="./frontend/pages/register.html" class="btn btn-outline btn-block">Register as Patient</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature strip -->
+  <section class="feature-strip">
+    <div class="container">
+      <div class="feature-strip-grid">
+        <div><div class="feat-icon">🛡</div><div class="feat-label">Verified Doctors</div></div>
+        <div><div class="feat-icon">⚡</div><div class="feat-label">Instant Booking</div></div>
+        <div><div class="feat-icon">🔒</div><div class="feat-label">Secure & Private</div></div>
+        <div><div class="feat-icon">📱</div><div class="feat-label">Any Device</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="section" style="background:var(--white)">
+    <div class="container">
+      <div class="text-center mb-3">
+        <div class="section-label">Simple Process</div>
+        <h2 class="section-title">How MediCare Works</h2>
+        <p class="section-sub" style="margin:0 auto">
+          From registration to appointment — in under 2 minutes.
+        </p>
+      </div>
+      <div class="grid-3 mt-4">
+        <div class="step-card card">
+          <div class="step-num">1</div>
+          <h3 class="card-title mb-2">Create Account</h3>
+          <p style="color:var(--gray-600);font-size:.92rem">
+            Register as a patient with your basic details. Quick, free, and secure.
+          </p>
+        </div>
+        <div class="step-card card">
+          <div class="step-num">2</div>
+          <h3 class="card-title mb-2">Find Your Doctor</h3>
+          <p style="color:var(--gray-600);font-size:.92rem">
+            Browse by specialization, hospital, or name. Check availability in real time.
+          </p>
+        </div>
+        <div class="step-card card">
+          <div class="step-num">3</div>
+          <h3 class="card-title mb-2">Book & Confirm</h3>
+          <p style="color:var(--gray-600);font-size:.92rem">
+            Pick your slot, add your reason, and book. Get instant confirmation.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Doctors -->
+  <section class="section" style="background:var(--off-white)">
+    <div class="container">
+      <div class="d-flex justify-between align-center mb-3" style="flex-wrap:wrap;gap:1rem">
+        <div>
+          <div class="section-label">Our Team</div>
+          <h2 class="section-title" style="margin:0">Featured Doctors</h2>
+        </div>
+        <a href="./frontend/pages/doctors.html" class="btn btn-outline">View All Doctors →</a>
+      </div>
+      <div class="grid-3" id="featuredDoctors">
+        <div class="card" style="padding:2rem;text-align:center;color:var(--gray-400)">Loading doctors…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="section" style="background:var(--white)">
+    <div class="container">
+      <div class="text-center mb-3">
+        <div class="section-label">Patient Stories</div>
+        <h2 class="section-title">What Our Patients Say</h2>
+      </div>
+      <div class="grid-3">
+        <div class="testimonial">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-quote">
+            "Booked my cardiologist appointment in under 2 minutes. The whole process was seamless and stress-free!"
+          </p>
+          <div class="testimonial-author">Rahul M. — Pune</div>
+        </div>
+        <div class="testimonial">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-quote">
+            "I love being able to see the doctor's availability before booking. No more wasted trips to the clinic."
+          </p>
+          <div class="testimonial-author">Priya K. — Pune</div>
+        </div>
+        <div class="testimonial">
+          <div class="stars">★★★★☆</div>
+          <p class="testimonial-quote">
+            "The appointment history page is so convenient. All my records in one place, accessible anytime."
+          </p>
+          <div class="testimonial-author">Amit S. — Pune</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Banner -->
+  <section style="background:var(--navy);padding:4rem 0;text-align:center">
+    <div class="container">
+      <h2 class="section-title" style="color:var(--white);margin-bottom:.75rem">Ready to Take Control of Your Health?</h2>
+      <p style="color:rgba(255,255,255,.65);margin-bottom:2rem">Join thousands of patients who trust MediCare for their healthcare needs.</p>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+        <a href="./frontend/pages/register.html" class="btn btn-primary btn-lg">Register Free</a>
+        <a href="./frontend/pages/contact.html" class="btn btn-outline btn-lg" style="border-color:rgba(255,255,255,.4);color:#fff">Contact Us</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer" id="footer"></footer>
+
+  <script src="./frontend/js/app.js"></script>
+  <script>
+    buildNavbar('home');
+    buildFooter();
+
+    // Set min date for quick search
+    document.getElementById('quickDate').min = new Date().toISOString().split('T')[0];
+
+    // Load specializations
+    async function loadSpecs() {
+      try {
+        const res = await api.get('/doctors/specializations');
+        const sel = document.getElementById('quickSpec');
+        (res.data || []).forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s; opt.textContent = s;
+          sel.appendChild(opt);
+        });
+      } catch(e) {}
+    }
+
+    // Load featured doctors
+    async function loadDoctors() {
+      try {
+        const res = await api.get('/doctors');
+        const doctors = (res.data || []).slice(0, 3);
+        const container = document.getElementById('featuredDoctors');
+        if (!doctors.length) {
+          container.innerHTML = '<div class="card" style="padding:2rem;text-align:center;color:var(--gray-400)">No doctors available yet.</div>';
+          return;
+        }
+        container.innerHTML = doctors.map(d => `
+          <div class="doctor-card">
+            <div class="doctor-header">
+              <div class="doctor-avatar">${d.firstName[0]}${d.lastName[0]}</div>
+              <div class="doctor-name">Dr. ${d.firstName} ${d.lastName}</div>
+              <div class="doctor-spec">${d.specialization}</div>
+            </div>
+            <div class="doctor-body">
+              <p class="doctor-meta mb-2">🏥 ${d.hospitalAffiliation || 'Independent'}</p>
+              <p class="doctor-meta mb-2">⏱ ${d.experienceYears || 0} years experience</p>
+              <p class="doctor-meta mb-2">💰 ₹${d.consultationFee || 0} per consultation</p>
+              <div style="margin-top:1rem">
+                <a href="./frontend/pages/book-appointment.html?doctorId=${d.id}"
+                   class="btn btn-primary btn-sm btn-block">Book Appointment</a>
+              </div>
+            </div>
+          </div>`).join('');
+      } catch(e) {
+        document.getElementById('featuredDoctors').innerHTML =
+          '<div style="color:var(--gray-400);text-align:center;padding:2rem">Could not load doctors. Make sure the backend is running.</div>';
+      }
+    }
+
+    function quickSearch() {
+      const spec = document.getElementById('quickSpec').value;
+      const date = document.getElementById('quickDate').value;
+      let url = './frontend/pages/doctors.html?';
+      if (spec) url += `spec=${encodeURIComponent(spec)}&`;
+      if (date) url += `date=${date}`;
+      window.location.href = url;
+    }
+
+    loadSpecs();
+    loadDoctors();
+  </script>
+</body>
+</html>

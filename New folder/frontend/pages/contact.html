@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact — MediCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="stylesheet" href="../css/style.css"/>
+  <style>
+    .contact-hero {
+      background: var(--navy);
+      padding: 3.5rem 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .contact-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(13,148,136,.2) 0%, transparent 70%);
+    }
+    .contact-hero h1 { font-family: var(--font-display); color: var(--white); font-size: clamp(2rem,4vw,3rem); position: relative; z-index: 1; }
+    .contact-hero p  { color: rgba(255,255,255,.65); margin-top: .5rem; position: relative; z-index: 1; }
+
+    .contact-layout {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 2.5rem;
+      padding: 3.5rem 0;
+    }
+
+    .info-card {
+      background: var(--navy);
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .info-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 80% 20%, rgba(13,148,136,.25) 0%, transparent 70%);
+    }
+    .info-card > * { position: relative; z-index: 1; }
+    .info-card h3 { font-family: var(--font-display); color: var(--white); font-size: 1.6rem; margin-bottom: .75rem; }
+    .info-card p  { color: rgba(255,255,255,.65); font-size: .9rem; margin-bottom: 2rem; line-height: 1.75; }
+
+    .contact-item {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      align-items: flex-start;
+    }
+    .contact-item-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      background: rgba(255,255,255,.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .contact-item-text .label { font-size: .72rem; font-weight: 700; color: rgba(255,255,255,.4); text-transform: uppercase; letter-spacing: .08em; }
+    .contact-item-text .value { color: var(--white); font-size: .88rem; margin-top: .15rem; }
+
+    .social-links { display: flex; gap: .65rem; margin-top: 2rem; }
+    .social-btn {
+      width: 38px; height: 38px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .95rem;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    .social-btn:hover { background: var(--teal); }
+
+    .form-card { background: var(--white); border-radius: var(--radius); padding: 2.5rem; box-shadow: var(--shadow-md); }
+    .form-card h3 { font-family: var(--font-display); color: var(--navy); font-size: 1.5rem; margin-bottom: .35rem; }
+    .form-card p  { color: var(--gray-600); font-size: .88rem; margin-bottom: 2rem; }
+
+    .map-section {
+      background: var(--white);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 4rem;
+    }
+    .map-placeholder {
+      background: linear-gradient(135deg, var(--navy) 0%, #1a3a6b 100%);
+      height: 280px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem;
+      position: relative;
+    }
+    .map-placeholder::after {
+      content: 'MediCare HQ · Pune, Maharashtra';
+      position: absolute;
+      bottom: 1.5rem;
+      left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,.5);
+      color: var(--white);
+      padding: .4rem 1.2rem;
+      border-radius: 100px;
+      font-size: .82rem;
+      font-family: var(--font-body);
+      white-space: nowrap;
+    }
+
+    .faq { margin-top: 1.5rem; }
+    .faq-item { border-bottom: 1px solid var(--gray-200); }
+    .faq-q {
+      padding: 1rem 0;
+      font-weight: 600;
+      color: var(--navy);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .92rem;
+    }
+    .faq-a { color: var(--gray-600); font-size: .88rem; line-height: 1.75; padding-bottom: 1rem; display: none; }
+    .faq-item.open .faq-a { display: block; }
+    .faq-item.open .faq-arrow { transform: rotate(180deg); }
+    .faq-arrow { transition: var(--transition); }
+
+    @media (max-width: 860px) {
+      .contact-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+
+  <div class="contact-hero">
+    <div class="container">
+      <div class="section-label" style="color:var(--teal-light)">We're here to help</div>
+      <h1>Get in Touch</h1>
+      <p>Questions, feedback, or support? We typically respond within 2 hours.</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="contact-layout">
+
+      <!-- Info panel -->
+      <div>
+        <div class="info-card">
+          <h3>Contact Information</h3>
+          <p>Reach out via any channel. Our team is available Monday to Saturday, 9AM – 6PM IST.</p>
+
+          <div class="contact-item">
+            <div class="contact-item-icon">📞</div>
+            <div class="contact-item-text">
+              <div class="label">Phone</div>
+              <div class="value">+91 1800-000-0000 (Toll Free)</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon">✉</div>
+            <div class="contact-item-text">
+              <div class="label">Email</div>
+              <div class="value">hello@medicare.in</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon">📍</div>
+            <div class="contact-item-text">
+              <div class="label">Address</div>
+              <div class="value">MediCare HQ, Baner Road,<br/>Pune, Maharashtra 411045</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon">⏰</div>
+            <div class="contact-item-text">
+              <div class="label">Support Hours</div>
+              <div class="value">Mon – Sat: 9:00 AM – 6:00 PM<br/>Sunday: Closed</div>
+            </div>
+          </div>
+
+          <div class="social-links">
+            <div class="social-btn">🐦</div>
+            <div class="social-btn">💼</div>
+            <div class="social-btn">📘</div>
+            <div class="social-btn">📸</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact form -->
+      <div>
+        <div class="form-card">
+          <h3>Send us a Message</h3>
+          <p>Fill in the form below and we'll get back to you shortly.</p>
+
+          <div id="formAlert"></div>
+
+          <form id="contactForm" novalidate>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">First Name *</label>
+                <input type="text" class="form-control" name="firstName" placeholder="Rahul" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Last Name *</label>
+                <input type="text" class="form-control" name="lastName" placeholder="Sharma" required/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email *</label>
+              <input type="email" class="form-control" name="email" placeholder="rahul@example.com" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone</label>
+              <input type="tel" class="form-control" name="phone" placeholder="+91 9876543210"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Subject *</label>
+              <select class="form-control" name="subject" required>
+                <option value="">Select a topic</option>
+                <option>Appointment Booking Help</option>
+                <option>Technical Issue</option>
+                <option>Doctor Registration</option>
+                <option>Billing & Payments</option>
+                <option>Privacy Concern</option>
+                <option>General Inquiry</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Message *</label>
+              <textarea class="form-control" name="message" rows="5"
+                        placeholder="Describe your issue or question in detail…" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="sendBtn">
+              Send Message
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Map -->
+    <div class="map-section">
+      <div class="map-placeholder">🗺</div>
+      <div style="padding:1.5rem 2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
+        <div>
+          <div class="fw-600" style="color:var(--navy)">MediCare Headquarters</div>
+          <div style="font-size:.85rem;color:var(--gray-600)">Baner Road, Pune, Maharashtra 411045</div>
+        </div>
+        <a href="https://maps.google.com/?q=Baner+Pune" target="_blank"
+           class="btn btn-outline btn-sm">Open in Maps ↗</a>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="section-sm">
+      <div class="text-center mb-3">
+        <div class="section-label">Quick Answers</div>
+        <h2 class="section-title">Frequently Asked Questions</h2>
+      </div>
+      <div class="faq container-sm">
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            How do I book an appointment? <span class="faq-arrow">▼</span>
+          </div>
+          <div class="faq-a">
+            Register or log in, browse available doctors, select your preferred specialist, choose a date and available time slot, add your reason for the visit, and click "Confirm Appointment". You'll receive confirmation instantly.
+          </div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            Can I cancel or reschedule my appointment? <span class="faq-arrow">▼</span>
+          </div>
+          <div class="faq-a">
+            Yes. Go to "My Appointments" in your dashboard. Any PENDING or CONFIRMED appointment has a Cancel button. To reschedule, cancel the current one and book a new slot.
+          </div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            Is MediCare free for patients? <span class="faq-arrow">▼</span>
+          </div>
+          <div class="faq-a">
+            Yes, the MediCare platform is completely free for patients. You only pay the doctor's consultation fee, which is clearly displayed before booking.
+          </div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            How do I register as a doctor? <span class="faq-arrow">▼</span>
+          </div>
+          <div class="faq-a">
+            Contact us via the form above with subject "Doctor Registration". Our team will verify your credentials and set up your account within 24–48 business hours.
+          </div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            Is my health data secure? <span class="faq-arrow">▼</span>
+          </div>
+          <div class="faq-a">
+            Absolutely. All data is encrypted in transit and at rest. We use industry-standard JWT authentication and never share your information with third parties without consent.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer" id="footer"></footer>
+
+  <script src="../js/app.js"></script>
+  <script>
+    buildNavbar('contact');
+    buildFooter();
+
+    function toggleFaq(el) {
+      const item = el.parentElement;
+      item.classList.toggle('open');
+    }
+
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('sendBtn');
+      const fd  = new FormData(this);
+      const d   = Object.fromEntries(fd.entries());
+
+      if (!d.firstName || !d.email || !d.subject || !d.message) {
+        document.getElementById('formAlert').innerHTML =
+          '<div class="alert alert-error">Please fill in all required fields.</div>';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Sending…';
+
+      // Simulate send (integrate real email service as needed)
+      setTimeout(() => {
+        document.getElementById('formAlert').innerHTML =
+          `<div class="alert alert-success">✓ Message sent! We'll respond to ${d.email} within 2 business hours.</div>`;
+        this.reset();
+        btn.disabled = false;
+        btn.textContent = 'Send Message';
+      }, 1800);
+    });
+  </script>
+</body>
+</html>
